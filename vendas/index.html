@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrossel Lab Pro | Um jeito fácil de criar carrosséis</title><meta name="robots" content="noindex,nofollow"><meta name="description" content="Carrossel Lab: editor de carrosséis com estilos Clássico, Revista e Editorial. Veja o app em uso.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;min-height:100vh;
+background:radial-gradient(ellipse at 85% 30%,rgba(150,230,0,.18),transparent 55%),linear-gradient(#0a0c08,#070806)}
+header img{display:block;border-radius:6px}header{max-width:1100px;margin:0 auto;padding:22px 20px;font-weight:800;font-size:1.4rem;letter-spacing:-.5px}header b{color:#c6ff1a}
+.wrap{max-width:820px;margin:0 auto;padding:20px 20px 40px}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;letter-spacing:-2px;margin:0 0 14px;font-weight:800}h1 em{font-style:normal;color:#c6ff1a}
+p.sub{color:#b4b9ad;margin:0 0 28px;font-size:1.1rem}
+.video{position:relative;padding-top:56.25%;border-radius:20px;overflow:hidden;background:#000;margin-bottom:32px;border:1px solid #c6ff1a66;box-shadow:0 0 40px #9be60030}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+form{background:#10130d;border:1px solid #2a3220;border-radius:20px;padding:26px;display:grid;gap:14px}
+label{font-size:.85rem;color:#c9cfc0;display:grid;gap:6px}
+input,select,textarea{background:#080a06;border:1px solid #2f3825;border-radius:12px;padding:12px;color:#fff;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #c6ff1a;border-color:#c6ff1a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.8rem}.chk input{margin-top:3px;accent-color:#c6ff1a}
+button{background:#c6ff1a;color:#0a0c08;border:0;border-radius:999px;padding:15px;font-size:1.05rem;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}#msg{font-size:.9rem;min-height:1.2em;color:#c6ff1a}
+footer{text-align:center;color:#8b9183;font-size:.85rem;padding:26px;border-top:1px solid #1b2015;max-width:1100px;margin:0 auto}
+
+.wrap{max-width:1000px}
+section{margin:0 0 56px}
+h2{font-size:clamp(1.5rem,4vw,2.2rem);letter-spacing:-1px;margin:0 0 10px;font-weight:800}h2 em{font-style:normal;color:#c6ff1a}
+.lead{color:#b4b9ad;margin:0 0 22px;font-size:1.05rem}
+.cta{display:inline-block;background:#c6ff1a;color:#0a0c08;border-radius:999px;padding:15px 28px;font-weight:800;text-decoration:none;font-size:1.05rem}
+.hero{padding-top:10px}.hero .cta{margin-right:10px}
+.vid{border-radius:20px;overflow:hidden;background:#000;border:1px solid #c6ff1a66;box-shadow:0 0 40px #9be60030}
+.vid video{display:block;width:100%;height:auto;background:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.cap{font-size:.95rem;color:#c9cfc0;margin:10px 4px 0}.cap b{color:#fff}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:700px){.feat{grid-template-columns:1fr}}
+.card{background:#10130d;border:1px solid #2a3220;border-radius:16px;padding:18px}.card b{color:#c6ff1a;display:block;margin-bottom:6px}.card span{color:#b4b9ad;font-size:.95rem}
+.styles{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.styles span{border:1px solid #c6ff1a66;border-radius:999px;padding:8px 16px;font-weight:700}
+.final{text-align:center}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:700px){.plans{grid-template-columns:1fr}}
+.plan{background:#10130d;border:1px solid #2a3220;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}.plan.best{border-color:#c6ff1a;box-shadow:0 0 40px #9be60030}
+.plan h3{margin:0;font-size:1.1rem}.price{font-size:2rem;font-weight:800;letter-spacing:-1px}.price small{font-size:.9rem;color:#b4b9ad;font-weight:500}.plan p{margin:0;color:#b4b9ad;font-size:.9rem;flex:1}.plan .cta{text-align:center;margin-top:10px}
+.tag{color:#c6ff1a;font-size:.75rem;font-weight:800;text-transform:uppercase}
+
+.ytv{position:relative;padding-top:56.25%;border-radius:20px;overflow:hidden;background:#000;border:1px solid #c6ff1a66;box-shadow:0 0 60px #9be60040}
+.ytv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hero{text-align:center}.hero h1{margin-bottom:12px}.hero .sub{max-width:640px;margin:0 auto 26px}
+.hero .ytwrap{max-width:900px;margin:0 auto 26px}
+.badge{display:inline-block;border:1px solid #c6ff1a66;color:#c6ff1a;border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;margin-bottom:16px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:800px){.trio{grid-template-columns:1fr}}
+.trio .vid{border-radius:16px}
+.trio .cap{text-align:center}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:700px){.mini{grid-template-columns:1fr 1fr}}
+.mini div{background:#10130d;border:1px solid #2a3220;border-radius:14px;padding:14px;text-align:center;font-weight:700}.mini span{display:block;color:#b4b9ad;font-weight:400;font-size:.85rem;margin-top:4px}
+section{margin-bottom:64px}.plans{margin-top:8px}
+
+/* Somente o fundo institucional NODRA. */
+body{background:#0F1419;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#0e3a6738,transparent 65%)}
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(#f6f7f404 1px,transparent 1px),linear-gradient(90deg,#f6f7f404 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse,#000,transparent 75%)}
+.nodra-background{position:fixed;inset:0 -6%;z-index:-1;pointer-events:none;overflow:hidden}
+.nodra-background svg{width:100%;height:100%;display:block}
+.nodra-background .wire{fill:none;stroke:#526d7e;stroke-width:1;opacity:.32}
+.nodra-background .wire.wide{stroke-width:20;opacity:.08}
+.nodra-background .flow{stroke:#B8FF3C;fill:none;stroke-width:1.4;stroke-dasharray:12 1000;animation:nodra-flow 18s linear infinite;opacity:.55}
+@keyframes nodra-flow{to{stroke-dashoffset:-2024}}
+@media(max-width:760px){.nodra-background{inset:0 -65%;opacity:.6}}
+@media(prefers-reduced-motion:reduce){.nodra-background .flow{animation:none}}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.ways{grid-template-columns:1fr}}
+.ways .card b{font-size:1.1rem}.duvidas-form{max-width:760px;margin-inline:auto;padding:clamp(16px,4vw,26px)}
+.duvidas-form input,.duvidas-form textarea{min-width:0;width:100%;font-size:1rem}
+.duvidas-form .duvidas-consent{line-height:1.38;font-size:.84rem;gap:12px}.duvidas-form .duvidas-consent input{width:21px;height:21px;flex:none;margin:1px 0 0}.duvidas-form button{width:100%}
+.duvidas-form #duvidas-privacidade{margin:0;color:#b4b9ad;font-size:.82rem;line-height:1.48}
+.duvidas-form #msg{margin:0}.duvidas-form #msg[data-error]{color:#ffb2a9}
+.duvidas-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+</style></head><body><div class="nodra-background" aria-hidden="true"><svg viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice"><defs><path id="line-a" d="M-40 180H120Q170 180 200 240L270 370Q300 420 370 420H420"/><path id="line-b" d="M1020 250H1090Q1140 250 1170 190L1200 130Q1220 90 1280 90H1490"/><path id="line-c" d="M-40 600H180Q235 600 270 545L300 495M1030 480H1110Q1160 480 1190 540L1220 600Q1250 650 1310 650H1500"/></defs><g class="wire wide"><use href="#line-a"/><use href="#line-b"/><use href="#line-c"/></g><g class="wire"><use href="#line-a"/><use href="#line-b"/><use href="#line-c"/><path d="M120 180V50H420M1280 90V370Q1280 410 1320 410H1470M180 600V720"/></g><use href="#line-a" class="flow"/><use href="#line-b" class="flow" style="animation-delay:-7s"/><use href="#line-c" class="flow" style="animation-delay:-12s"/><g fill="#0F1419" stroke="#647987"><circle cx="120" cy="180" r="7"/><circle cx="420" cy="420" r="4"/><circle cx="1280" cy="90" r="8"/><circle cx="1030" cy="480" r="4"/><circle cx="1220" cy="600" r="7"/></g><g fill="#B8FF3C"><circle cx="180" cy="600" r="4"/><circle cx="1170" cy="190" r="4"/></g><g fill="none" stroke="#B8FF3C" opacity=".15"><circle cx="180" cy="600" r="17"/><circle cx="1170" cy="190" r="17"/></g></svg></div><header><img src="https://nodrabr.com/inscricaocarrossel/logo.jpg" alt="carrossel lab" height="40"></header><div class="wrap">
+<section class="hero">
+<span class="badge">Carrossel Lab Pro</span>
+<h1>Um jeito fácil de <em>criar carrosséis.</em></h1>
+<p class="sub">Escreva, escolha o estilo, aplique sua marca e poste. Para social medias, designers, criadores e agências.</p>
+<div class="ytwrap"><div class="ytv"><iframe src="https://www.youtube.com/embed/-pmW8JyLUL4?si=yr2rdECVoRhYC2rc" title="Carrossel Lab" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>
+<a class="cta" href="#planos">Quero o Carrossel Lab Pro</a>
+</section>
+<section>
+<h2 style="text-align:center">Veja o app <em>na prática</em></h2>
+<p class="lead" style="text-align:center">Gravações reais do editor, em segundos.</p>
+<div class="trio">
+<div><div class="vid"><video controls playsinline preload="metadata" poster="https://nodrabr.com/inscricaocarrossel/videos/funcoes.jpg" src="https://nodrabr.com/inscricaocarrossel/videos/funcoes.mp4"></video></div><p class="cap"><b>Editor completo</b><br>Texto, imagem, layout e marca</p></div>
+<div><div class="vid"><video controls playsinline preload="metadata" poster="https://nodrabr.com/inscricaocarrossel/videos/estilos.jpg" src="https://nodrabr.com/inscricaocarrossel/videos/estilos.mp4"></video></div><p class="cap"><b>3 estilos, 1 clique</b><br>Clássico, Revista e Editorial</p></div>
+<div><div class="vid"><video controls playsinline preload="metadata" poster="https://nodrabr.com/inscricaocarrossel/videos/revista.jpg" src="https://nodrabr.com/inscricaocarrossel/videos/revista.mp4"></video></div><p class="cap"><b>Estilo Revista</b><br>Foto em tela cheia, título na faixa</p></div>
+</div>
+</section>
+<section>
+<h2 style="text-align:center">4 jeitos de <em>criar um carrossel</em></h2>
+<p class="lead" style="text-align:center">Comece do jeito que for mais fácil para você.</p>
+<div class="ways">
+<div class="card"><b>1. Criar com IA</b><span>Digite uma ideia e o carrossel nasce.</span></div>
+<div class="card"><b>2. Meu texto</b><span>Cole seu texto, com os slides separados por uma linha em branco.</span></div>
+<div class="card"><b>3. A partir de link</b><span>Cole o link de uma matéria ou post.</span></div>
+<div class="card"><b>4. Subir prints</b><span>Envie prints e a IA monta o carrossel, mantendo o texto do print ou criando um novo.</span></div>
+</div>
+<p class="cap" style="text-align:center;margin-top:16px">3 a 8 slides &middot; Instagram 4:5, quadrado 1:1 ou Stories 9:16 &middot; 6 tons de voz</p>
+</section>
+<section id="planos">
+<h2 style="text-align:center">Escolha seu <em>plano</em></h2>
+<p class="lead" style="text-align:center">Assinatura paga, sem plano grátis. Pagamento pela Cakto.</p>
+<div class="plans">
+<div class="plan"><h3>Mensal</h3><div class="price">R$ 19,90<small> /mês</small></div><p>Pague mês a mês.</p><a class="cta" href="https://pay.cakto.com.br/bph29cc_1431888">Assinar mensal</a></div>
+<div class="plan"><h3>Semestral</h3><div class="price">R$ 101,40<small> /6 meses</small></div><p>R$ 16,90 por mês. Economia de 15%.</p><a class="cta" href="https://pay.cakto.com.br/3cnpnpm">Assinar semestral</a></div>
+<div class="plan best"><span class="tag">Melhor oferta</span><h3>Anual</h3><div class="price">R$ 178,80<small> /ano</small></div><p>R$ 14,90 por mês. Economia de 25%.</p><a class="cta" href="https://pay.cakto.com.br/cmsq2xh">Assinar anual</a></div>
+</div></section>
+<section id="inscricao" aria-labelledby="duvidas-titulo">
+<h2 id="duvidas-titulo" style="text-align:center">Ficou com <em>dúvida?</em></h2>
+<p class="lead" style="text-align:center">Deixe seus dados e a gente chama você no WhatsApp.</p>
+<form id="duvidas-form" class="duvidas-form" data-endpoint="https://carrossellab-contatos.serejoliver.workers.dev/contato">
+<div class="row">
+<label for="duvidas-nome">Nome<input id="duvidas-nome" name="name" autocomplete="name" required minlength="2" maxlength="80"></label>
+<label for="duvidas-whatsapp">WhatsApp<input id="duvidas-whatsapp" name="phone" type="tel" autocomplete="tel" placeholder="(98) 99999-9999" required minlength="10" maxlength="24"></label></div>
+<div class="row"><label for="duvidas-email">E-mail<input id="duvidas-email" name="email" type="email" autocomplete="email" maxlength="254"></label>
+<label for="duvidas-instagram">@ do Instagram<input id="duvidas-instagram" name="instagram" autocomplete="off" placeholder="@seuperfil" maxlength="31"></label></div>
+<label class="duvidas-hp" aria-hidden="true">Não preencha este campo<input name="website" type="text" tabindex="-1" autocomplete="off" maxlength="100"></label>
+<label class="chk duvidas-consent"><input type="checkbox" name="consent" value="yes" required><span>Concordo que a NODRA use meus dados para entrar em contato sobre esta solução, conforme a LGPD. Posso pedir a exclusão a qualquer momento.</span></label>
+<button type="submit">Quero receber contato</button>
+<p id="msg" role="status" aria-live="polite" hidden></p>
+</form>
+</section></div><footer>Desenvolvimento produto Nodra</footer>
+<script>
+(() => {
+  const form = document.querySelector('#duvidas-form');
+  const button = form.querySelector('button');
+  const msg = document.querySelector('#msg');
+  const fail = (text) => { msg.hidden = false; msg.setAttribute('data-error',''); msg.textContent = text; };
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    data.phone = data.phone.replace(/\D/g, '');
+    msg.hidden = true;
+    msg.removeAttribute('data-error');
+    if (!(data.phone.length === 10 || data.phone.length === 11 || (data.phone.startsWith('55') && [12,13].includes(data.phone.length)))) {
+      fail('Confira seu número de WhatsApp, incluindo o DDD.');
+      form.elements.phone.focus();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Enviando…';
+    try {
+      if (!form.dataset.endpoint) throw new Error('unconfigured');
+      const response = await fetch(form.dataset.endpoint, {method:'POST',body:new URLSearchParams(data),signal:AbortSignal.timeout(12000)});
+      const result = await response.json();
+      if (!response.ok || result.saved !== true) throw new Error('form-not-saved');
+      form.reset();
+      msg.hidden = false;
+      msg.textContent = 'Recebemos seus dados! A gente chama você no WhatsApp.';
+    } catch {
+      fail('Não conseguimos confirmar o envio. Seus dados continuam aqui. Tente de novo em instantes.');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Quero receber contato';
+    }
+  });
+})();
+</script></body></html>
