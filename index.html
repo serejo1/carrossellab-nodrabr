@@ -859,10 +859,35 @@ function drawDesignBrasil(ctx, slide, style, brand, width, height) {
   }
   ctx.fillStyle = c.dbInk;
   ctx.font = '800 ' + nameSize + 'px ' + FF(style, 'h');
-  ctx.fillText(String(brand.name || ''), nameX, top + Math.max(0, (avatar - nameSize - 28) / 2), nameWidth);
+  const nameY = top + Math.max(0, (avatar - nameSize - 28) / 2);
+  const brandName = String(brand.name || '').trim();
+  const badgeRadius = Math.round(nameSize * .37);
+  const badgeGap = Math.round(nameSize * .24);
+  const badgeVisible = Boolean(brand.verified && brandName);
+  const nameLimit = nameWidth - (badgeVisible ? badgeGap + 2 * badgeRadius : 0);
+  ctx.fillText(brandName, nameX, nameY, nameLimit);
+  if (badgeVisible) {
+    const bx = nameX + Math.min(ctx.measureText(brandName).width, nameLimit) + badgeGap + badgeRadius;
+    const by = nameY + nameSize * .59;
+    ctx.save();
+    ctx.fillStyle = '#319af1';
+    ctx.beginPath();
+    ctx.arc(bx, by, badgeRadius, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1.6, badgeRadius * .23);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx - badgeRadius * .48, by);
+    ctx.lineTo(bx - badgeRadius * .1, by + badgeRadius * .37);
+    ctx.lineTo(bx + badgeRadius * .55, by - badgeRadius * .38);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.fillStyle = c.secondary;
   ctx.font = '500 ' + Math.max(17, nameSize * .73) + 'px ' + FF(style, 'b');
-  ctx.fillText(String(brand.handle || ''), nameX, top + Math.max(0, (avatar - nameSize - 28) / 2) + nameSize + 6, nameWidth);
+  ctx.fillText(String(brand.handle || ''), nameX, nameY + nameSize + 6, nameWidth);
 
   const firstImage = slide.image || slide.imageB;
   const paired = Boolean(slide.image && slide.imageB);
