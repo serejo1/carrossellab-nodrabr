@@ -692,7 +692,8 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   };
   measure();
   const hasImage = !!slide.image;
-  const imageH = hasImage ? Math.min(availableWidth * .62, height * .34) : 0;
+  const imgAr = (function(){ const im = (typeof imageCache !== 'undefined' && slide.image) ? imageCache.get(slide.image) : null; return (im && im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 1.6; })();
+  const imageH = hasImage ? (function(){ const full = availableWidth / imgAr; return full > height * .62 ? height * .62 : full; })() : 0;
   const imageGap = hasImage ? 26 * unit : 0;
   const maxText = height - 65 * unit - Math.min(firstY, height * .61) - avatar - afterHeader - gap - imageH - imageGap;
   while (titleH + closingH > maxText && Math.max(titleSize, closingSize) > 22 * unit) {
@@ -765,8 +766,8 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   closingLines.forEach((line, index) => ctx.fillText(line, left, closingY + index * closingSize * ratio));
   let imageBox = {x: 0, y: 0, w: 0, h: 0};
   if (hasImage) {
-    const imgW = availableWidth;
     const imgH = imageH;
+    const imgW = Math.min(availableWidth, imgH * imgAr);
     const imgY = Math.min(closingY + closingH + imageGap, height - 65 * unit - imgH);
     const radius = 24 * unit;
     ctx.save();
