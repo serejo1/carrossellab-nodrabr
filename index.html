@@ -679,7 +679,7 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   const ratio = 1.24 * Number(style.line) / 142;
   let titleSize = 40 * unit * Number(style.titleSize) / 100;
   let closingSize = 40 * unit * Number(style.bodySize) / 100;
-  const gap = (title && closing ? Number(style.spacing) + 15 : 0) * unit;
+  const gap = (title && closing ? Math.max(4, Number(style.spacing) * 0.12) : 0) * unit;
   const afterHeader = 31 * unit;
   let titleLines, closingLines, titleH, closingH;
   const measure = () => {
@@ -693,7 +693,9 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   measure();
   const hasImage = !!slide.image;
   const imgAr = (function(){ const im = (typeof imageCache !== 'undefined' && slide.image) ? imageCache.get(slide.image) : null; return (im && im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 1.6; })();
-  const imageH = hasImage ? (function(){ const full = availableWidth / imgAr; return full > height * .62 ? height * .62 : full; })() : 0;
+  const imgPct = hasImage ? Math.max(20, Math.min(100, Number(style.imgH) || 100)) / 100 : 1;
+  const imgBoxW = availableWidth * imgPct;
+  const imageH = hasImage ? (function(){ const full = imgBoxW / imgAr; return full > height * .62 ? height * .62 : full; })() : 0;
   const imageGap = hasImage ? 26 * unit : 0;
   const maxText = height - 65 * unit - Math.min(firstY, height * .61) - avatar - afterHeader - gap - imageH - imageGap;
   while (titleH + closingH > maxText && Math.max(titleSize, closingSize) > 22 * unit) {
@@ -767,31 +769,32 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   let imageBox = {x: 0, y: 0, w: 0, h: 0};
   if (hasImage) {
     const imgH = imageH;
-    const imgW = Math.min(availableWidth, imgH * imgAr);
+    const imgW = Math.min(imgBoxW, imgH * imgAr);
+    const imgX = left + (availableWidth - imgW) / 2;
     const imgY = Math.min(closingY + closingH + imageGap, height - 65 * unit - imgH);
     const radius = 24 * unit;
     ctx.save();
-    rounded(ctx, left, imgY, imgW, imgH, radius);
+    rounded(ctx, imgX, imgY, imgW, imgH, radius);
     ctx.clip();
     ctx.fillStyle = "#f1f3f4";
-    ctx.fillRect(left, imgY, imgW, imgH);
-    if (!imageIn(ctx, slide.image, left, imgY, imgW, imgH, "cover")) {
+    ctx.fillRect(imgX, imgY, imgW, imgH);
+    if (!imageIn(ctx, slide.image, imgX, imgY, imgW, imgH, "cover")) {
       ctx.fillStyle = "#536471";
       ctx.font = `400 ${28 * unit}px ${X_POST_FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Imagem do slide", left + imgW / 2, imgY + imgH / 2);
+      ctx.fillText("Imagem do slide", imgX + imgW / 2, imgY + imgH / 2);
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
     }
     ctx.restore();
     ctx.save();
-    rounded(ctx, left, imgY, imgW, imgH, radius);
+    rounded(ctx, imgX, imgY, imgW, imgH, radius);
     ctx.strokeStyle = "#cfd9de";
     ctx.lineWidth = Math.max(1, 1.5 * unit);
     ctx.stroke();
     ctx.restore();
-    imageBox = {x: left, y: imgY, w: imgW, h: imgH};
+    imageBox = {x: imgX, y: imgY, w: imgW, h: imgH};
   }
   BOX.set(slide, imageBox);
   return {
