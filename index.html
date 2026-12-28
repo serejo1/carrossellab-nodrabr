@@ -691,7 +691,11 @@ function drawXPost(ctx, slide, style, brand, width, height) {
     closingH = closingLines.length * closingSize * ratio;
   };
   measure();
-  const maxText = height - 65 * unit - Math.min(firstY, height * .61) - avatar - afterHeader - gap;
+  const hasImage = !!slide.image;
+  const imgAr = (function(){ const im = (typeof imageCache !== 'undefined' && slide.image) ? imageCache.get(slide.image) : null; return (im && im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 1.6; })();
+  const imageH = hasImage ? (function(){ const full = availableWidth / imgAr; return full > height * .62 ? height * .62 : full; })() : 0;
+  const imageGap = hasImage ? 26 * unit : 0;
+  const maxText = height - 65 * unit - Math.min(firstY, height * .61) - avatar - afterHeader - gap - imageH - imageGap;
   while (titleH + closingH > maxText && Math.max(titleSize, closingSize) > 22 * unit) {
     titleSize *= .94;
     closingSize *= .94;
@@ -724,7 +728,16 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   const name = (brand.name || "").trim() || "Seu nome";
   ctx.fillStyle = foreground;
   ctx.font = `700 ${40 * unit}px ${X_POST_FONT}`;
-  const nameLimit = right - nameX - (brand.verified ? 215 : 164) * unit;
+  const xSuffixW = ctx.measureText(".com").width;
+  const xReserve = xSuffixW + 45 * unit + 34 * unit + (brand.verified ? 62 * unit : 0);
+  const nameLimit = Math.max(120 * unit, right - nameX - xReserve);
+  let nameFont = 40 * unit;
+  while (nameFont > 26 * unit) {
+    ctx.font = `700 ${nameFont}px ${X_POST_FONT}`;
+    if (ctx.measureText(name).width <= nameLimit) break;
+    nameFont *= 0.94;
+  }
+  ctx.font = `700 ${nameFont}px ${X_POST_FONT}`;
   const displayName = xPostEllipsis(ctx, name, nameLimit);
   const nameWidth = ctx.measureText(displayName).width;
   ctx.fillText(displayName, nameX, top + 8 * unit);
@@ -751,11 +764,40 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   titleLines.forEach((line, index) => ctx.fillText(line, left, titleY + index * titleSize * ratio));
   ctx.font = `400 ${closingSize}px ${X_POST_FONT}`;
   closingLines.forEach((line, index) => ctx.fillText(line, left, closingY + index * closingSize * ratio));
-  BOX.set(slide, {w: 0, h: 0});
+  let imageBox = {x: 0, y: 0, w: 0, h: 0};
+  if (hasImage) {
+    const imgH = imageH;
+    const imgW = Math.min(availableWidth, imgH * imgAr);
+    const imgY = Math.min(closingY + closingH + imageGap, height - 65 * unit - imgH);
+    const radius = 24 * unit;
+    ctx.save();
+    rounded(ctx, left, imgY, imgW, imgH, radius);
+    ctx.clip();
+    ctx.fillStyle = "#f1f3f4";
+    ctx.fillRect(left, imgY, imgW, imgH);
+    if (!imageIn(ctx, slide.image, left, imgY, imgW, imgH, "cover")) {
+      ctx.fillStyle = "#536471";
+      ctx.font = `400 ${28 * unit}px ${X_POST_FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Imagem do slide", left + imgW / 2, imgY + imgH / 2);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+    }
+    ctx.restore();
+    ctx.save();
+    rounded(ctx, left, imgY, imgW, imgH, radius);
+    ctx.strokeStyle = "#cfd9de";
+    ctx.lineWidth = Math.max(1, 1.5 * unit);
+    ctx.stroke();
+    ctx.restore();
+    imageBox = {x: left, y: imgY, w: imgW, h: imgH};
+  }
+  BOX.set(slide, imageBox);
   return {
     title: {x: left, y: titleY, w: availableWidth, h: Math.max(titleSize * ratio, titleH), fontSize: titleSize},
     text: {x: left, y: Math.max(closingY, titleY + titleSize * ratio + 21), w: availableWidth, h: Math.max(closingSize * ratio, closingH), fontSize: closingSize},
-    image: {x: 0, y: 0, w: 0, h: 0}
+    image: imageBox
   };
 }
 function xPostEllipsis(ctx, text, width) {
@@ -1066,7 +1108,17 @@ function renderXPostProps(root) {
       + slider("Espaço antes do fecho", "spacing", 5, 100, " px"))
       + section("Conteúdo", "edit", '<button class="secondary" id="edit-content" style="width:100%">'+icon("edit")+' Editar texto e fecho</button>');
     $("edit-content").onclick = () => setPanel("content");
-  } else if (tab === "image" || tab === "video") {
+  } else if (tab === "image") {
+    const slide = cur();
+    root.innerHTML = section("Imagem do post", "image",
+      (slide.image
+        ? '<button class="secondary" id="x-remove-image" style="width:100%;margin-bottom:8px">'+icon("trash")+' Remover imagem</button>'
+        : '<p class="muted" style="font-size:12px;margin-bottom:8px">A imagem entra embaixo do texto, como foto anexada no post.</p>')
+      + '<button class="secondary" id="x-pick-image" style="width:100%">'+icon("upload")+' '+(slide.image ? 'Trocar imagem' : 'Escolher imagem')+'</button>');
+    $("x-pick-image").onclick = () => pickImage(image => mutate(() => { slide.image = image; slide.style.image = true; addMedia(image); }));
+    const removeBtn = $("x-remove-image");
+    if (removeBtn) removeBtn.onclick = () => mutate(() => { slide.image = null; });
+  } else if (tab === "video") {
     root.innerHTML = section("Twitter", "user", '<p class="muted" style="font-size:12px">Este layout usa apenas a foto de perfil da aba Marca.</p>');
   } else return false;
   bindProperties();
