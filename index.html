@@ -723,6 +723,124 @@ function paintBg(ctx, brand, width, height, fallback){
   const dim = brandBgDim();
   if (dim > 0) { ctx.save(); ctx.globalAlpha = dim / 100; ctx.fillStyle = fallback || "#ffffff"; ctx.fillRect(0, 0, width, height); ctx.restore(); }
 }
+const RICH_BOLD = 700, RICH_BASE = 400;
+function richParse(str) {
+  const out = [];
+  const src = String(str == null ? "" : str);
+  let buf = "", bold = false, ital = false;
+  const flush = () => { if (buf) { out.push({ t: buf, b: bold, i: ital }); buf = ""; } };
+  for (let k = 0; k < src.length; k++) {
+    if (src.startsWith("**", k)) { flush(); bold = !bold; k++; continue; }
+    if (src[k] === "_") { flush(); ital = !ital; continue; }
+    buf += src[k];
+  }
+  flush();
+  return out;
+}
+function richPlain(str) { return richParse(str).map(r => r.t).join(""); }
+function richFont(size, family, bold, ital) { return (ital ? "italic " : "") + (bold ? RICH_BOLD : RICH_BASE) + " " + size + "px " + family; }
+function richWrap(ctx, text, maxWidth, size, family) {
+  const tokens = [];
+  richParse(text).forEach(run => {
+    run.t.split(/(\s+)/).forEach(part => { if (part) tokens.push({ t: part, b: run.b, i: run.i }); });
+  });
+  const lines = [];
+  let line = [], lineW = 0;
+  tokens.forEach(tok => {
+    const space = /^\s+$/.test(tok.t);
+    ctx.font = richFont(size, family, tok.b, tok.i);
+    const w = ctx.measureText(tok.t).width;
+    if (!space && line.length && lineW + w > maxWidth) { lines.push(line); line = []; lineW = 0; }
+    if (space && !line.length) return;
+    line.push({ t: tok.t, b: tok.b, i: tok.i, w: w });
+    lineW += w;
+  });
+  if (line.length) lines.push(line);
+  return lines.map(l => { while (l.length && /^\s+$/.test(l[l.length - 1].t)) l.pop(); return l; });
+}
+function richLineWidth(line) { return line.reduce((sum, t) => sum + t.w, 0); }
+function drawRichLine(ctx, line, x, y, size, family, align, boxWidth) {
+  const w = richLineWidth(line);
+  let cx = align === "center" ? x + (boxWidth - w) / 2 : align === "right" ? x + boxWidth - w : x;
+  line.forEach(t => {
+    ctx.font = richFont(size, family, t.b, t.i);
+    ctx.fillText(t.t, cx, y);
+    cx += t.w;
+  });
+}
+function richAlignIcon(mode) {
+  const widths = [16, 10, 14];
+  let out = '<svg width="16" height="14" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true">';
+  widths.forEach((w, i) => {
+    const y = 1 + i * 5;
+    const x = mode === "left" ? 0 : mode === "right" ? 16 - w : (16 - w) / 2;
+    out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="2.4" rx="1.2"></rect>';
+  });
+  return out + '</svg>';
+}
+function richToolbarHTML() {
+  const style = 'flex:1;min-width:0;padding:8px 0;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;';
+  const b = (attr, inner, title, extra) => '<button type="button" class="secondary" ' + attr + ' title="' + title + '" style="' + style + (extra || '') + '">' + inner + '</button>';
+  return '<div class="rich-bar" style="display:flex;gap:6px;margin-bottom:6px">'
+    + b('data-rich="bold"', 'B', 'Negrito (Ctrl+B)', 'font-weight:800')
+    + b('data-rich="italic"', 'I', 'Itálico (Ctrl+I)', 'font-style:italic')
+    + b('data-align="left"', richAlignIcon("left"), 'Alinhar à esquerda')
+    + b('data-align="center"', richAlignIcon("center"), 'Centralizar')
+    + b('data-align="right"', richAlignIcon("right"), 'Alinhar à direita')
+    + '</div><p class="muted" style="font-size:12px;margin:0 0 10px">Selecione um trecho e toque em B ou I. O alinhamento vale para o texto todo do slide.</p>';
+}
+function bindRichToolbar(scope) {
+  if (!scope) return;
+  const bar = scope.querySelector(".rich-bar");
+  if (!bar) return;
+  const areas = Array.from(scope.querySelectorAll("textarea"));
+  let target = areas[0] || null;
+  areas.forEach(ta => ta.addEventListener("focus", () => { target = ta; }));
+  const mark = (token) => {
+    const ta = target || areas[0];
+    if (!ta) return;
+    const start = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+    const end = ta.selectionEnd == null ? start : ta.selectionEnd;
+    const value = ta.value;
+    const sel = value.slice(start, end);
+    ta.value = value.slice(0, start) + token + sel + token + value.slice(end);
+    ta.selectionStart = start + token.length;
+    ta.selectionEnd = end + token.length;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+    ta.focus();
+  };
+  const paintAlign = () => {
+    const mode = cur().style.align === "center" ? "center" : cur().style.align === "right" ? "right" : "left";
+    bar.querySelectorAll("[data-align]").forEach(el => {
+      const on = el.dataset.align === mode;
+      el.style.borderColor = on ? "#c8fa36" : "";
+      el.style.color = on ? "#c8fa36" : "";
+    });
+  };
+  bar.querySelectorAll("[data-rich]").forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.preventDefault();
+      const kind = btn.dataset.rich;
+      if (kind === "bold") mark("**");
+      else if (kind === "italic") mark("_");
+    };
+  });
+  bar.querySelectorAll("[data-align]").forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.preventDefault();
+      mutate(() => { cur().style.align = btn.dataset.align; });
+      paintAlign();
+    };
+  });
+  areas.forEach(ta => {
+    ta.addEventListener("keydown", (ev) => {
+      if (!(ev.ctrlKey || ev.metaKey)) return;
+      const k = ev.key.toLowerCase();
+      if (k === "b" || k === "i") { ev.preventDefault(); mark(k === "b" ? "**" : "_"); }
+    });
+  });
+  paintAlign();
+}
 function drawXPost(ctx, slide, style, brand, width, height) {
   const unit = width / 1080;
   const left = (Number(style.margin) + 8) * unit;
@@ -739,10 +857,8 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   const afterHeader = 31 * unit;
   let titleLines, closingLines, titleH, closingH;
   const measure = () => {
-    ctx.font = `400 ${titleSize}px ${X_POST_FONT}`;
-    titleLines = title ? fitText(ctx, title, availableWidth) : [];
-    ctx.font = `400 ${closingSize}px ${X_POST_FONT}`;
-    closingLines = closing ? fitText(ctx, closing, availableWidth) : [];
+    titleLines = title ? richWrap(ctx, title, availableWidth, titleSize, X_POST_FONT) : [];
+    closingLines = closing ? richWrap(ctx, closing, availableWidth, closingSize, X_POST_FONT) : [];
     titleH = titleLines.length * titleSize * ratio;
     closingH = closingLines.length * closingSize * ratio;
   };
@@ -815,10 +931,9 @@ function drawXPost(ctx, slide, style, brand, width, height) {
   const titleY = top + avatar + afterHeader;
   const closingY = titleY + titleH + gap;
   ctx.fillStyle = foreground;
-  ctx.font = `400 ${titleSize}px ${X_POST_FONT}`;
-  titleLines.forEach((line, index) => ctx.fillText(line, left, titleY + index * titleSize * ratio));
-  ctx.font = `400 ${closingSize}px ${X_POST_FONT}`;
-  closingLines.forEach((line, index) => ctx.fillText(line, left, closingY + index * closingSize * ratio));
+  const richAlign = style.align === "center" ? "center" : style.align === "right" ? "right" : "left";
+  titleLines.forEach((line, index) => drawRichLine(ctx, line, left, titleY + index * titleSize * ratio, titleSize, X_POST_FONT, richAlign, availableWidth));
+  closingLines.forEach((line, index) => drawRichLine(ctx, line, left, closingY + index * closingSize * ratio, closingSize, X_POST_FONT, richAlign, availableWidth));
   let imageBox = {x: 0, y: 0, w: 0, h: 0};
   if (hasImage) {
     const imgH = Math.max(height * .28, height - 65 * unit - (closingY + closingH + imageGap));
@@ -1158,10 +1273,16 @@ function renderXPostProps(root) {
     $("layout-format").value = state.format;
     $("layout-format").onchange = () => mutate(() => state.format = $("layout-format").value);
   } else if (tab === "text") {
-    root.innerHTML = section("Tipografia", "text", slider("Tamanho do texto do post", "titleSize", 65, 135)
+    root.innerHTML = section("Texto do post", "edit", richToolbarHTML()
+      + makeField("Texto do post", "xp-title", "textarea", cur().title, 'rows="4"')
+      + makeField("Fecho (opcional)", "xp-body", "textarea", cur().text, 'rows="3"'))
+      + section("Tipografia", "text", slider("Tamanho do texto do post", "titleSize", 65, 135)
       + slider("Tamanho do fecho", "bodySize", 65, 145) + slider("Entrelinhas", "line", 100, 200)
       + slider("Espaço antes do fecho", "spacing", 5, 100, " px"))
       + section("Conteúdo", "edit", '<button class="secondary" id="edit-content" style="width:100%">'+icon("edit")+' Editar texto e fecho</button>');
+    inputChange($("xp-title"), value => cur().title = value);
+    inputChange($("xp-body"), value => cur().text = value);
+    bindRichToolbar(root);
     $("edit-content").onclick = () => setPanel("content");
   } else if (tab === "image") {
     const slide = cur();
