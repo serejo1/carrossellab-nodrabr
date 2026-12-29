@@ -986,7 +986,8 @@ function drawXPost(ctx, slide, style, brand, width, height) {
     ctx.clip();
     ctx.fillStyle = "#f1f3f4";
     ctx.fillRect(imgX, imgY, imgW, imgH);
-    if (!imageIn(ctx, slide.image, imgX, imgY, imgW, imgH, "cover")) {
+    const imgFit = style.fit === "contain" ? "contain" : "cover";
+    if (!imageIn(ctx, slide.image, imgX, imgY, imgW, imgH, imgFit, Number(style.scale) || 100, Number(style.imgX), Number(style.imgY))) {
       ctx.fillStyle = "#536471";
       ctx.font = `400 ${28 * unit}px ${X_POST_FONT}`;
       ctx.textAlign = "center";
@@ -1334,7 +1335,13 @@ function renderXPostProps(root) {
       (slide.image
         ? '<button class="secondary" id="x-remove-image" style="width:100%;margin-bottom:8px">'+icon("trash")+' Remover imagem</button>'
         : '<p class="muted" style="font-size:12px;margin-bottom:8px">A imagem entra embaixo do texto, como foto anexada no post.</p>')
-      + '<button class="secondary" id="x-pick-image" style="width:100%">'+icon("upload")+' '+(slide.image ? 'Trocar imagem' : 'Escolher imagem')+'</button>');
+      + '<button class="secondary" id="x-pick-image" style="width:100%">'+icon("upload")+' '+(slide.image ? 'Trocar imagem' : 'Escolher imagem')+'</button>')
+      + (slide.image ? section("Enquadramento", "crop",
+        choose("Encaixe", "fit", [["cover", "Preencher"], ["contain", "Ajustar"]])
+        + slider("Escala da imagem", "scale", 65, 170)
+        + slider("Posição horizontal da imagem", "imgX", 0, 100)
+        + slider("Posição vertical da imagem", "imgY", 0, 100)
+        + '<p class="muted" style="font-size:12px;margin-top:2px">Posição: desliza o recorte da imagem dentro da área; 50% é o centro. A escala vale a partir de 100% no encaixe Preencher.</p>') : '');
     $("x-pick-image").onclick = () => pickImage(image => mutate(() => { slide.image = image; slide.style.image = true; addMedia(image); }));
     const removeBtn = $("x-remove-image");
     if (removeBtn) removeBtn.onclick = () => mutate(() => { slide.image = null; });
